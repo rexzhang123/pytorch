@@ -55,6 +55,9 @@ def _get_main_cpp_file(
         ib.writeline(
             f'#include "{package_name}/data/aotinductor/{model_name}/{model_name}.h"'
         )
+        ib.writeline(
+            f'#include "{package_name}/data/aotinductor/{model_name}/aot_consts_mapping.h"'
+        )
 
     ib.newline()
     for model_name in model_names:
@@ -199,7 +202,9 @@ def _get_make_file(package_name: str, model_names: list[str], cuda: bool) -> str
     for model_name in model_names:
         ib.writeline(f"add_subdirectory({package_name}/data/aotinductor/{model_name}/)")
 
-    ib.writeline("\nadd_executable(main main.cpp)")
+    ib.newline()
+    # TODO: make this optional depending on dedup weights flag
+    ib.writeline(f"add_executable(main main.cpp {package_name}/data/weights/deduped_weights.o)")
     if cuda:
         ib.writeline("target_compile_definitions(main PRIVATE USE_CUDA)")
 

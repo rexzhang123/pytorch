@@ -734,4 +734,15 @@ class AOTInductorModelKernelsBase {
   virtual ~AOTInductorModelKernelsBase() = default;
 };
 
+std::unordered_map<std::string, uint8_t*> get_weight_map_for_model(
+  const std::unordered_map<std::string, std::tuple<int, int>>& mapping
+) {
+  std::unordered_map<std::string, uint8_t*> result;
+  for (const auto& [name, offset_and_size] : mapping) {
+      int offset = std::get<0>(offset_and_size);
+      result[name] = _binary_serialized_weights_bin_start + offset;
+  }
+  return result;
+}
+
 } // namespace torch::aot_inductor
